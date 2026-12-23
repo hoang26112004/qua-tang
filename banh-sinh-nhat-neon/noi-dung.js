@@ -18,22 +18,22 @@ window.NOI_DUNG = {
 
   // Tuổi: hiện thành cây nến hình con số trên bánh (tối đa 3 chữ số).
   // Để trống "" thì bánh cắm 5 cây nến thường (khi không muốn ghi tuổi).
-  tuoi: "20",
+  tuoi: "24",
 
   // Dòng chữ lớn đầu tiên trên tấm thiệp
   chuLon: "Happy Birthday",
 
   // Người nhận
-  guiToi: "GỬI: người thương của tôi",
+  guiToi: "GỬI: Bông Hoa đẹp nhất 💖",
 
   // Tiêu đề lời chúc
   tieuDe: "Chúc Mừng Sinh Nhật!",
 
   // Lời chúc: mỗi dòng là một câu. Muốn thêm dòng thì chép thêm một dòng giống vậy.
   loiChuc: [
-    "Chúc bạn tuổi mới thật nhiều niềm vui và sức khoẻ,",
+    "Chúc Hoa tuổi mới thật nhiều niềm vui và sức khoẻ,",
     "mọi điều ước đều thành sự thật, mỗi ngày đều rực rỡ,",
-    "và luôn có những người thương ở bên cạnh.",
+    "và luôn mềnh ở bên cạnh.",
   ],
 
   // Câu chúc hiện ra mỗi lần thổi tắt nến (chọn ngẫu nhiên)
