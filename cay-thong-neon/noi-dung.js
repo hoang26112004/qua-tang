@@ -18,7 +18,7 @@ window.NOI_DUNG = {
   chuLon: "Merry Christmas",
 
   // Người nhận
-  guiToi: "GỬI: người thương của tôi",
+  guiToi: "GỬI: HOA YÊU 💖",
 
   // Tiêu đề lời chúc
   tieuDe: "Giáng Sinh An Lành!",
