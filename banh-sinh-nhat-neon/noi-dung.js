@@ -24,7 +24,7 @@ window.NOI_DUNG = {
   chuLon: "Happy Birthday",
 
   // Người nhận
-  guiToi: "GỬI: Bông Hoa đẹp nhất 💖",
+  guiToi: "GỬI: Bông Hoa đẹp nhất của tôi 💖",
 
   // Tiêu đề lời chúc
   tieuDe: "Chúc Mừng Sinh Nhật!",
@@ -33,7 +33,7 @@ window.NOI_DUNG = {
   loiChuc: [
     "Chúc Hoa tuổi mới thật nhiều niềm vui và sức khoẻ,",
     "mọi điều ước đều thành sự thật, mỗi ngày đều rực rỡ,",
-    "và luôn mềnh ở bên cạnh.",
+    "và luôn bên cạnh Hoàng.",
   ],
 
   // Câu chúc hiện ra mỗi lần thổi tắt nến (chọn ngẫu nhiên)
