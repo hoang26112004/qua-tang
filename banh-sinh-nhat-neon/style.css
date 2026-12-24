@@ -417,8 +417,7 @@ html, body {
 #bar:hover { opacity: 1; }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  #bar .tx { display: none; }
-  #bar .btn { padding: 0; width: 44px; height: 44px; }
+  #bar { display: none; }
 }
 
 /* Edit text drawer */
@@ -629,7 +628,7 @@ body.calm *, body.calm *::before, body.calm *::after {
     left: 16px;
     right: 16px;
     top: calc(var(--cake-bottom) + 86px); /* chừa chỗ cho dòng gợi ý thổi nến */
-    bottom: calc(70px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     transform: translateY(12px);
     max-height: none;
     overflow-y: auto;
@@ -666,29 +665,21 @@ body.calm *, body.calm *::before, body.calm *::after {
     margin-bottom: 8px;
   }
 
-  #bar {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%);
-  }
+  #bar { display: none; }
 
   #editor {
     left: 16px;
     right: 16px;
     width: auto;
-    bottom: 76px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 
   body.film-on #card {
-    bottom: calc(var(--film-h) + 62px + env(safe-area-inset-bottom));
-  }
-
-  body.film-on #bar {
-    bottom: calc(var(--film-h) + 8px + env(safe-area-inset-bottom));
+    bottom: calc(var(--film-h) + 12px + env(safe-area-inset-bottom));
   }
 
   body.film-on #editor {
-    bottom: calc(var(--film-h) + 68px + env(safe-area-inset-bottom));
+    bottom: calc(var(--film-h) + 12px + env(safe-area-inset-bottom));
   }
 }
 
@@ -718,18 +709,16 @@ body.calm *, body.calm *::before, body.calm *::after {
   }
   #hintText { display: none; }
   #hint { top: calc(var(--cake-bottom) + 8px); }
-  #bar { right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); }
-  #bar .tx { display: none; }
-  #bar .btn { padding: 0; width: 44px; height: 44px; }
+  #bar { display: none; }
   #card {
     top: calc(50% - 22px);
-    max-height: calc(100vh - 76px);
+    max-height: calc(100vh - 24px);
     overflow-y: auto;
     scrollbar-width: none;
     pointer-events: auto;
   }
   body.film-on #card {
-    max-height: calc(100vh - var(--film-h) - 64px);
+    max-height: calc(100vh - var(--film-h) - 16px);
   }
   #card::-webkit-scrollbar { display: none; }
   #card .deco-bottom { display: none; }
