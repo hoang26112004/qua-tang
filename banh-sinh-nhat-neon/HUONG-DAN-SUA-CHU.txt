@@ -36,7 +36,7 @@ SỬA CHỮ (chỉ sửa một file duy nhất):
    ĐƯỜNG LINK (https://...) và mở bằng Safari. Muốn tặng cho người dùng iPhone, hãy đăng thư mục
    này lên một trang web (ví dụ GitHub Pages) rồi gửi link, đừng gửi file zip.
    Đừng chép riêng lẻ một file: cả năm file (index.html, style.css, banh.js, app.js, noi-dung.js)
-   phải nằm chung một thư mục.
+   và thư mục image phải nằm chung một thư mục.
 
 NHỮNG CHỖ HAY SỬA TRONG noi-dung.js:
    tuoi: "20"         Số tuổi, hiện thành cây nến hình con số trên bánh (tối đa 3 chữ số).
@@ -55,6 +55,15 @@ NHỮNG CHỖ HAY SỬA TRONG noi-dung.js:
    Người xem bấm nút hình giọt nước ở thanh nút dưới cùng để đổi màu.
    Muốn gửi thẳng một màu: thêm #xanh hoặc #vang vào cuối đường link,
    ví dụ  .../banh-sinh-nhat-neon/#xanh
+
+ẢNH KỶ NIỆM (cuộn thước phim):
+   Sau khi thổi tắt nến, trang chạy một dải ảnh như thước phim.
+   Ảnh đang nằm trong thư mục image. Muốn đổi hoặc thêm ảnh:
+   1. Chép file .jpg hoặc .png vào thư mục image.
+   2. Mở noi-dung.js, tìm mục  anh:  rồi sửa hoặc thêm đường dẫn,
+      ví dụ  "image/ten-anh.jpg",
+   3. Giữ dấu ngoặc kép và dấu phẩy cuối dòng. Lưu lại rồi mở lại index.html.
+   Muốn tắt cuộn phim: đổi thành  anh: [],
 
 NHẠC NỀN:
    Không cần làm gì: trang có sẵn bài "Happy Birthday" kiểu hộp nhạc, tự phát khi bấm "Mở quà".

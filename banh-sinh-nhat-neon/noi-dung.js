@@ -53,6 +53,19 @@ window.NOI_DUNG = {
   // vào đây, ví dụ   nhac: "bai-hat-cua-toi.mp3",
   nhac: "",
 
+  // Ảnh kỷ niệm: hiện thành cuộn thước phim SAU KHI thổi tắt nến.
+  // Chép ảnh vào thư mục image, rồi ghi đường dẫn như các dòng dưới.
+  // Muốn thêm ảnh: chép thêm một dòng giống vậy, kể cả dấu phẩy cuối.
+  // Để trống  anh: []  thì không hiện cuộn phim.
+  anh: [
+    "image/hua.jpg",
+    "image/gongzhu.jpg",
+    "image/nupengyou.jpg",
+    "image/hoa.jpg",
+    "image/pth.jpg",
+    "image/fanshihua.jpg",
+  ],
+
   // Nút "Sửa chữ" cho người nhận tự đổi chữ trên trang: true = hiện, false = ẩn
   choPhepSua: true,
 

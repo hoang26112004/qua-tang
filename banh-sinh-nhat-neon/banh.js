@@ -80,6 +80,7 @@
   var state = 'idle', Tg = 0, T = 0, lastTime = 0, rafId = 0, resizeRaf = 0, frameNo = 0;
   var phaseEmittedIdx = 0, ema = 16.67, graceElapsed = 0, perfFrames = 0, badCount = 0;
   var W = 1, H = 1, dpr = 1, portrait = false, cx = 0, floorY = 0, S = 100, u = 60;
+  var bottomReserve = 0;
   var cakeTopY = 0, flameTopY = 0, cakeLeft = 0, cakeRight = 0;
 
   var wind = 0, windTarget = 0, blowElapsed = 0, blowOrder = [];
@@ -864,8 +865,9 @@
     // Dọc (điện thoại): bánh ở phần trên, chừa chỗ cho dòng gợi ý và tấm thiệp bên dưới.
     // Ngang thấp (điện thoại xoay ngang): đặt bánh cao hơn một chút để nút bấm không tràn đáy.
     portrait = W <= H;
-    if (portrait) { cx = W * 0.50; S = Math.min(H * 0.28, W * 0.60); floorY = Math.max(H * 0.10, 56) + S; }
-    else { cx = W * 0.30; floorY = H * (H < 500 ? 0.70 : 0.74); S = Math.min(H * 0.50, W * 0.30); }
+    var viewH = Math.max(240, H - bottomReserve);
+    if (portrait) { cx = W * 0.50; S = Math.min(viewH * 0.28, W * 0.60); floorY = Math.max(viewH * 0.10, 56) + S; }
+    else { cx = W * 0.30; floorY = viewH * (H < 500 ? 0.70 : 0.74); S = Math.min(viewH * 0.50, W * 0.30); }
     u = S / 1.64;
     cakeTopY = floorY - TIER_DEFS[2].y1 * u;
     cakeLeft = cx - PLATE_DEF.R * u;
@@ -1851,6 +1853,15 @@
 
     state: function () { return state; },
     layout: getLayoutObj,
+    setBottomReserve: function (px) {
+      var next = Math.max(0, Math.round(Number(px) || 0));
+      if (next === bottomReserve) return;
+      bottomReserve = next;
+      if (!initialized) return;
+      computeLayout();
+      emit('layout', getLayoutObj());
+      if (calm) renderCalm();
+    },
     quality: function () { return level.name; },
     on: function (name, fn) {
       if (typeof fn !== 'function') return;

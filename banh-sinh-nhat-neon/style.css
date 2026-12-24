@@ -13,6 +13,11 @@
   --floor: 74vh;
   --cake-top: 20vh;
   --cake-bottom: 82vh;
+  --film-h: 156px;
+  --film-frame-w: 80px;
+  --film-frame-h: 120px;
+  --film-gap: 10px;
+  --film-dur: 36s;
 }
 
 [data-mau="hong"] {
@@ -506,6 +511,112 @@ html, body {
   z-index: 100;
 }
 
+/* Memory film strip: hiện sau khi thổi tắt nến */
+#film {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  height: calc(var(--film-h) + env(safe-area-inset-bottom));
+  padding: 0 0 env(safe-area-inset-bottom);
+  background:
+    linear-gradient(180deg, rgba(5, 3, 12, 0), rgba(7, 4, 16, .92) 22%, #07040e 100%);
+  transform: translateY(108%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .95s ease, opacity .7s ease;
+}
+
+#film.show {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.film-rail {
+  height: 16px;
+  background-color: #120816;
+  background-image: radial-gradient(circle, rgba(255, 236, 255, .28) 0 3.1px, transparent 3.3px);
+  background-size: 20px 16px;
+  background-position: 0 50%;
+  background-repeat: repeat-x;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .45), 0 0 10px var(--glow2);
+}
+
+.film-window {
+  height: calc(var(--film-h) - 32px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.film-window::-webkit-scrollbar { display: none; }
+
+.film-track {
+  display: flex;
+  width: max-content;
+  animation: filmRun var(--film-dur) linear infinite;
+}
+
+#film:hover .film-track,
+#film.paused .film-track,
+#film:focus-within .film-track {
+  animation-play-state: paused;
+}
+
+.film-set {
+  display: flex;
+  align-items: center;
+  gap: var(--film-gap);
+  padding: 0 calc(var(--film-gap) / 2);
+}
+
+.film-frame {
+  flex: 0 0 auto;
+  width: var(--film-frame-w);
+  height: var(--film-frame-h);
+  margin: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #09060f;
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .45),
+    0 0 12px var(--glow2),
+    inset 0 0 18px rgba(0, 0, 0, .28);
+}
+
+.film-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  filter: brightness(1.08) contrast(1.05);
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes filmRun {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+body.film-on #bar {
+  bottom: calc(var(--film-h) + 12px + env(safe-area-inset-bottom));
+}
+
+body.film-on #editor {
+  bottom: calc(var(--film-h) + 68px + env(safe-area-inset-bottom));
+}
+
+body.calm .film-window { overflow-x: auto; }
+body.calm .film-track { animation: none; }
+
 /* Static mode (?calm=1 only) */
 body.calm *, body.calm *::before, body.calm *::after {
   transition: none !important;
@@ -567,6 +678,18 @@ body.calm *, body.calm *::before, body.calm *::after {
     width: auto;
     bottom: 76px;
   }
+
+  body.film-on #card {
+    bottom: calc(var(--film-h) + 62px + env(safe-area-inset-bottom));
+  }
+
+  body.film-on #bar {
+    bottom: calc(var(--film-h) + 8px + env(safe-area-inset-bottom));
+  }
+
+  body.film-on #editor {
+    bottom: calc(var(--film-h) + 68px + env(safe-area-inset-bottom));
+  }
 }
 
 /* Điện thoại dọc màn hình thấp: bỏ hàng biểu tượng cuối thiệp cho đủ chỗ */
@@ -574,8 +697,25 @@ body.calm *, body.calm *::before, body.calm *::after {
   #card .deco-bottom { display: none; }
 }
 
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --film-h: 128px;
+    --film-frame-w: 62px;
+    --film-frame-h: 93px;
+    --film-gap: 8px;
+    --film-dur: 32s;
+  }
+}
+
 /* Điện thoại xoay ngang (màn hình thấp): gợi ý chỉ còn nút, thanh nút gọn, thiệp nhỏ lại */
 @media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --film-h: 102px;
+    --film-frame-w: 46px;
+    --film-frame-h: 69px;
+    --film-gap: 7px;
+    --film-dur: 28s;
+  }
   #hintText { display: none; }
   #hint { top: calc(var(--cake-bottom) + 8px); }
   #bar { right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); }
@@ -587,6 +727,9 @@ body.calm *, body.calm *::before, body.calm *::after {
     overflow-y: auto;
     scrollbar-width: none;
     pointer-events: auto;
+  }
+  body.film-on #card {
+    max-height: calc(100vh - var(--film-h) - 64px);
   }
   #card::-webkit-scrollbar { display: none; }
   #card .deco-bottom { display: none; }

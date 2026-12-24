@@ -23,7 +23,8 @@
     ],
     mau: 'hong',
     nhac: '',
-    choPhepSua: true
+    choPhepSua: true,
+    anh: []
   };
 
   var PALETTES = ['hong', 'xanh', 'vang'];
@@ -70,6 +71,8 @@
   var fMacDinh = $('fMacDinh');
   var fDong = $('fDong');
   var bgm = $('bgm');
+  var filmEl = $('film');
+  var filmTrack = $('filmTrack');
 
   function validPalette(name) {
     return typeof name === 'string' && PALETTES.indexOf(name) !== -1 ? name : null;
@@ -80,6 +83,17 @@
     if (typeof val === 'number') return String(val).trim();
     if (typeof val === 'string') return val.trim();
     return fallback;
+  }
+
+  function normPhotos(val, fallback) {
+    var list = normArr(val, fallback);
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var src = list[i].replace(/\\/g, '/');
+      if (!src || src.indexOf('..') !== -1) continue;
+      out.push(src);
+    }
+    return out;
   }
 
   function normArr(val, fallback) {
@@ -129,7 +143,8 @@
       chucKhiThoiNen: normArr(raw.chucKhiThoiNen, DEFAULTS.chucKhiThoiNen),
       mau: validPalette(mauRaw) || DEFAULTS.mau,
       nhac: normStr(raw.nhac, DEFAULTS.nhac),
-      choPhepSua: typeof raw.choPhepSua === 'boolean' ? raw.choPhepSua : DEFAULTS.choPhepSua
+      choPhepSua: typeof raw.choPhepSua === 'boolean' ? raw.choPhepSua : DEFAULTS.choPhepSua,
+      anh: normPhotos(raw.anh, DEFAULTS.anh)
     };
   }
 
@@ -148,7 +163,8 @@
     chucKhiThoiNen: baseCfg.chucKhiThoiNen.slice(),
     mau: baseCfg.mau,
     nhac: baseCfg.nhac,
-    choPhepSua: baseCfg.choPhepSua
+    choPhepSua: baseCfg.choPhepSua,
+    anh: baseCfg.anh.slice()
   };
 
   if (cfg.choPhepSua !== false) {
@@ -216,6 +232,7 @@
       },
       setWind: function () {},
       hit: function () { return false; },
+      setBottomReserve: function () {},
       state: function () { return curState; },
       layout: getLayout,
       quality: function () { return 'low'; },
@@ -646,6 +663,121 @@
   FX.init(scene, { calm: CALM, quality: Q, palette: curPalette, age: cfg.tuoi });
   setVars();
 
+  /* Memory film strip: chỉ chạy sau khi thổi tắt nến */
+  var filmShown = false;
+  var filmTimer = 0;
+  var filmPauseTimer = 0;
+
+  function filmReservePx() {
+    if (!filmEl || filmEl.hidden) return 0;
+    return Math.ceil(filmEl.getBoundingClientRect().height) + 8;
+  }
+
+  function makeFilmFrame(src, decorative) {
+    var fig = document.createElement('figure');
+    fig.className = 'film-frame';
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = decorative ? '' : 'Ảnh kỷ niệm';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.addEventListener('error', function () {
+      fig.hidden = true;
+    });
+    fig.appendChild(img);
+    return fig;
+  }
+
+  function fillFilmSet(set, decorative) {
+    var photos = cfg.anh;
+    if (!photos.length) return;
+    var styles = window.getComputedStyle(document.documentElement);
+    var frameW = parseFloat(styles.getPropertyValue('--film-frame-w')) || 74;
+    var gap = parseFloat(styles.getPropertyValue('--film-gap')) || 10;
+    var one = photos.length * (frameW + gap);
+    var repeat = Math.max(1, Math.ceil((window.innerWidth + 48) / Math.max(1, one)));
+    for (var r = 0; r < repeat; r++) {
+      for (var i = 0; i < photos.length; i++) {
+        set.appendChild(makeFilmFrame(photos[i], decorative || r > 0));
+      }
+    }
+  }
+
+  function buildFilmTrack() {
+    if (!filmTrack) return;
+    filmTrack.textContent = '';
+    if (!cfg.anh.length) return;
+    var setA = document.createElement('div');
+    setA.className = 'film-set';
+    fillFilmSet(setA, false);
+    var setB = setA.cloneNode(true);
+    setB.setAttribute('aria-hidden', 'true');
+    var imgs = setB.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) imgs[i].alt = '';
+    filmTrack.appendChild(setA);
+    filmTrack.appendChild(setB);
+    var styles = window.getComputedStyle(document.documentElement);
+    var frameW = parseFloat(styles.getPropertyValue('--film-frame-w')) || 74;
+    var gap = parseFloat(styles.getPropertyValue('--film-gap')) || 10;
+    var count = setA.children.length;
+    var dur = Math.max(22, Math.round(count * (frameW + gap) / 38));
+    document.documentElement.style.setProperty('--film-dur', dur + 's');
+  }
+
+  function hideFilm() {
+    filmShown = false;
+    clearTimeout(filmTimer);
+    clearTimeout(filmPauseTimer);
+    document.body.classList.remove('film-on');
+    if (filmEl) {
+      filmEl.classList.remove('show', 'paused');
+      filmEl.hidden = true;
+    }
+    if (typeof FX.setBottomReserve === 'function') FX.setBottomReserve(0);
+  }
+
+  function revealFilm() {
+    if (!filmEl || !filmTrack || !cfg.anh.length || filmShown) return;
+    filmShown = true;
+    buildFilmTrack();
+    filmEl.hidden = false;
+    document.body.classList.add('film-on');
+    if (typeof FX.setBottomReserve === 'function') FX.setBottomReserve(filmReservePx());
+    requestAnimationFrame(function () {
+      if (filmShown) filmEl.classList.add('show');
+    });
+  }
+
+  function scheduleFilm() {
+    if (!cfg.anh.length || filmShown) return;
+    clearTimeout(filmTimer);
+    filmTimer = setTimeout(revealFilm, CALM ? 0 : 900);
+  }
+
+  if (filmEl) {
+    filmEl.addEventListener('pointerdown', function () {
+      filmEl.classList.add('paused');
+      clearTimeout(filmPauseTimer);
+    });
+    filmEl.addEventListener('pointerup', function () {
+      clearTimeout(filmPauseTimer);
+      filmPauseTimer = setTimeout(function () {
+        if (filmEl) filmEl.classList.remove('paused');
+      }, 1600);
+    });
+    filmEl.addEventListener('pointercancel', function () {
+      filmEl.classList.remove('paused');
+    });
+  }
+
+  window.addEventListener('resize', function () {
+    if (!filmShown) return;
+    buildFilmTrack();
+    if (typeof FX.setBottomReserve === 'function') FX.setBottomReserve(filmReservePx());
+  });
+
+  if (cfg.anh.length) buildFilmTrack();
+
   /* Main interactive flow */
   var started = false;
   var cardShownForBuild = false;
@@ -948,6 +1080,7 @@
     markCode('celebrate');
     showWish(randomWish());
     Music.chime();
+    scheduleFilm();
     clearTimeout(hintTimer);
     hintTimer = setTimeout(function () {
       if (FX.state() === 'out') showHint('out');
@@ -997,6 +1130,7 @@
     cardShownForBuild = false;
     card.classList.remove('show');
     hideHint();
+    hideFilm();
     wishEl.classList.remove('show');
     resetCode();
     safetyTimer = setTimeout(function () {
