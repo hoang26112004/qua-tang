@@ -66,6 +66,17 @@ window.NOI_DUNG = {
     "image/fanshihua.jpg",
   ],
 
+  // Lá thư: hiện thành phong thư nhỏ SAU KHI cuộn phim chạy vài giây.
+  // Mỗi dòng là một câu. Muốn thêm dòng thì chép thêm một dòng giống vậy.
+  // Để trống  thu: []  thì không hiện phong thư.
+  thu: [
+    "Hoa à,",
+    "mình không đến để viết tiếp quá khứ.",
+    "Mình ở đây, để cùng Hoa đi qua hiện tại",
+    "và cả những ngày phía trước.",
+    "— Hoàng",
+  ],
+
   // Nút "Sửa chữ" cho người nhận tự đổi chữ trên trang: true = hiện, false = ẩn
   choPhepSua: true,
 

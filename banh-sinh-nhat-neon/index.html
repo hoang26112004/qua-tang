@@ -136,10 +136,8 @@
     <p id="hintText"></p>
     <div class="hint-btns">
       <button id="thoiBtn" class="btn" type="button">Thổi nến</button>
-      <button id="micBtn" class="btn" type="button">🎤 Thổi qua micro</button>
       <button id="thapBtn" class="btn" type="button">Thắp lại nến</button>
     </div>
-    <div id="micMeter" hidden><i></i></div>
   </div>
 
   <div id="wish" role="status"></div>
@@ -151,6 +149,26 @@
     </div>
     <div class="film-rail" aria-hidden="true"></div>
   </aside>
+
+  <div id="photoView" hidden role="dialog" aria-modal="true" aria-label="Ảnh kỷ niệm">
+    <button id="photoClose" type="button" aria-label="Đóng ảnh">×</button>
+    <img id="photoFull" alt="Ảnh kỷ niệm">
+  </div>
+
+  <button id="envelope" hidden type="button" aria-label="Mở thư">
+    <svg viewBox="0 0 88 64" width="88" height="64" aria-hidden="true">
+      <rect class="env-body" x="4" y="10" width="80" height="50" rx="6"/>
+      <path class="env-flap" d="M6 14 L44 40 L82 14"/>
+      <path class="env-back" d="M6 56 L32 34 M82 56 L56 34"/>
+      <path class="env-heart" d="M44 30 C40 24 32 25 32 31 C32 37 44 44 44 44 C44 44 56 37 56 31 C56 25 48 24 44 30 Z"/>
+    </svg>
+    <span>Mở thư</span>
+  </button>
+
+  <div id="letterView" hidden role="dialog" aria-modal="true" aria-label="Thư gửi Hoa">
+    <button id="letterClose" type="button" aria-label="Đóng thư">×</button>
+    <article id="letterBody"></article>
+  </div>
 
   <nav id="bar" aria-label="Điều khiển">
     <button id="replayBtn" class="btn" type="button" title="Xem lại" aria-label="Xem lại">

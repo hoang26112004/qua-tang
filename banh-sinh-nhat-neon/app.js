@@ -24,7 +24,8 @@
     mau: 'hong',
     nhac: '',
     choPhepSua: true,
-    anh: []
+    anh: [],
+    thu: []
   };
 
   var PALETTES = ['hong', 'xanh', 'vang'];
@@ -50,10 +51,7 @@
   var hint = $('hint');
   var hintText = $('hintText');
   var thoiBtn = $('thoiBtn');
-  var micBtn = $('micBtn');
   var thapBtn = $('thapBtn');
-  var micMeter = $('micMeter');
-  var micBar = micMeter ? micMeter.querySelector('i') : null;
   var wishEl = $('wish');
   var replayBtn = $('replayBtn');
   var musicBtn = $('musicBtn');
@@ -73,6 +71,13 @@
   var bgm = $('bgm');
   var filmEl = $('film');
   var filmTrack = $('filmTrack');
+  var photoView = $('photoView');
+  var photoFull = $('photoFull');
+  var photoClose = $('photoClose');
+  var envelopeBtn = $('envelope');
+  var letterView = $('letterView');
+  var letterBody = $('letterBody');
+  var letterClose = $('letterClose');
 
   function validPalette(name) {
     return typeof name === 'string' && PALETTES.indexOf(name) !== -1 ? name : null;
@@ -144,7 +149,8 @@
       mau: validPalette(mauRaw) || DEFAULTS.mau,
       nhac: normStr(raw.nhac, DEFAULTS.nhac),
       choPhepSua: typeof raw.choPhepSua === 'boolean' ? raw.choPhepSua : DEFAULTS.choPhepSua,
-      anh: normPhotos(raw.anh, DEFAULTS.anh)
+      anh: normPhotos(raw.anh, DEFAULTS.anh),
+      thu: normArr(raw.thu, DEFAULTS.thu)
     };
   }
 
@@ -164,7 +170,8 @@
     mau: baseCfg.mau,
     nhac: baseCfg.nhac,
     choPhepSua: baseCfg.choPhepSua,
-    anh: baseCfg.anh.slice()
+    anh: baseCfg.anh.slice(),
+    thu: baseCfg.thu.slice()
   };
 
   if (cfg.choPhepSua !== false) {
@@ -340,7 +347,6 @@
     var sfxGain = null;
     var schedTimer = 0;
     var suspendTimer = 0;
-    var micHold = false; // micro đang dùng: không cho âm thanh ngủ
     var nextIdx = 0;
     var loopStart = 0;
 
@@ -447,11 +453,11 @@
       return c;
     }
 
-    // Nhạc tắt và micro không dùng: cho âm thanh ngủ để đỡ tốn máy.
+    // Nhạc tắt: cho âm thanh ngủ để đỡ tốn máy.
     function maybeSleep() {
       clearTimeout(suspendTimer);
       suspendTimer = setTimeout(function () {
-        if (!on && !micHold && ctx && ctx.state === 'running') {
+        if (!on && ctx && ctx.state === 'running') {
           try { var p = ctx.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
         }
       }, 300);
@@ -633,12 +639,6 @@
       },
       getContext: function () {
         return wake();
-      },
-      // Micro đang dùng: giữ âm thanh thức (kể cả khi nhạc tắt).
-      hold: function (b) {
-        micHold = !!b;
-        if (micHold) { clearTimeout(suspendTimer); wake(); }
-        else if (!on) maybeSleep();
       }
     };
   })();
@@ -676,6 +676,13 @@
   function makeFilmFrame(src, decorative) {
     var fig = document.createElement('figure');
     fig.className = 'film-frame';
+    if (decorative) {
+      fig.setAttribute('aria-hidden', 'true');
+    } else {
+      fig.setAttribute('role', 'button');
+      fig.tabIndex = 0;
+      fig.setAttribute('aria-label', 'Xem ảnh kỷ niệm');
+    }
     var img = document.createElement('img');
     img.src = src;
     img.alt = decorative ? '' : 'Ảnh kỷ niệm';
@@ -712,6 +719,13 @@
     fillFilmSet(setA, false);
     var setB = setA.cloneNode(true);
     setB.setAttribute('aria-hidden', 'true');
+    var clones = setB.querySelectorAll('.film-frame');
+    for (var c = 0; c < clones.length; c++) {
+      clones[c].removeAttribute('role');
+      clones[c].removeAttribute('aria-label');
+      clones[c].removeAttribute('tabindex');
+      clones[c].setAttribute('aria-hidden', 'true');
+    }
     var imgs = setB.querySelectorAll('img');
     for (var i = 0; i < imgs.length; i++) imgs[i].alt = '';
     filmTrack.appendChild(setA);
@@ -724,7 +738,123 @@
     document.documentElement.style.setProperty('--film-dur', dur + 's');
   }
 
+  var photoOpen = false;
+
+  function closePhoto() {
+    if (!photoOpen) return;
+    photoOpen = false;
+    if (photoView) {
+      photoView.classList.remove('show');
+      photoView.hidden = true;
+    }
+    if (photoFull) photoFull.removeAttribute('src');
+    if (filmEl && !filmEl.matches(':hover')) filmEl.classList.remove('paused');
+    if (letterPending) scheduleLetter(900);
+  }
+
+  function openPhoto(src) {
+    if (!photoView || !photoFull || !src) return;
+    photoOpen = true;
+    clearTimeout(filmPauseTimer);
+    if (filmEl) filmEl.classList.add('paused');
+    photoFull.src = src;
+    photoView.hidden = false;
+    requestAnimationFrame(function () {
+      if (photoOpen) photoView.classList.add('show');
+    });
+  }
+
+  var letterTimer = 0;
+  var letterPending = false;
+  var letterOpen = false;
+  var letterLineTimers = [];
+
+  function clearLetterTimers() {
+    clearTimeout(letterTimer);
+    for (var i = 0; i < letterLineTimers.length; i++) clearTimeout(letterLineTimers[i]);
+    letterLineTimers = [];
+  }
+
+  function hideEnvelope() {
+    letterPending = false;
+    clearLetterTimers();
+    document.body.classList.remove('letter-on');
+    if (envelopeBtn) {
+      envelopeBtn.classList.remove('show');
+      envelopeBtn.hidden = true;
+    }
+  }
+
+  function closeLetter() {
+    if (!letterOpen) return;
+    letterOpen = false;
+    if (letterView) {
+      letterView.classList.remove('show');
+      letterView.hidden = true;
+    }
+  }
+
+  function fillLetter() {
+    if (!letterBody) return;
+    letterBody.textContent = '';
+    for (var i = 0; i < cfg.thu.length; i++) {
+      var line = document.createElement('span');
+      line.className = 'ln';
+      if (i === 0) line.className += ' hello';
+      if (i === cfg.thu.length - 1) line.className += ' sign';
+      line.textContent = cfg.thu[i];
+      letterBody.appendChild(line);
+    }
+  }
+
+  function openLetter() {
+    if (!letterView || !cfg.thu.length) return;
+    letterOpen = true;
+    fillLetter();
+    letterView.hidden = false;
+    requestAnimationFrame(function () {
+      if (!letterOpen) return;
+      letterView.classList.add('show');
+      var lines = letterBody.querySelectorAll('.ln');
+      for (var i = 0; i < lines.length; i++) {
+        (function (el, delay) {
+          letterLineTimers.push(setTimeout(function () {
+            el.classList.add('show');
+          }, CALM ? 0 : delay));
+        })(lines[i], 180 + i * 420);
+      }
+    });
+  }
+
+  function showEnvelope() {
+    if (!envelopeBtn || !cfg.thu.length) return;
+    if (photoOpen) {
+      letterPending = true;
+      return;
+    }
+    letterPending = false;
+    envelopeBtn.hidden = false;
+    document.body.classList.add('letter-on');
+    requestAnimationFrame(function () {
+      if (envelopeBtn) envelopeBtn.classList.add('show');
+    });
+  }
+
+  function scheduleLetter(delay) {
+    if (!cfg.thu.length) return;
+    clearTimeout(letterTimer);
+    letterPending = true;
+    letterTimer = setTimeout(showEnvelope, delay == null ? (CALM ? 400 : 7500) : delay);
+  }
+
+  function hideLetterAll() {
+    closeLetter();
+    hideEnvelope();
+  }
+
   function hideFilm() {
+    closePhoto();
+    hideLetterAll();
     filmShown = false;
     clearTimeout(filmTimer);
     clearTimeout(filmPauseTimer);
@@ -746,6 +876,7 @@
     requestAnimationFrame(function () {
       if (filmShown) filmEl.classList.add('show');
     });
+    scheduleLetter();
   }
 
   function scheduleFilm() {
@@ -762,11 +893,59 @@
     filmEl.addEventListener('pointerup', function () {
       clearTimeout(filmPauseTimer);
       filmPauseTimer = setTimeout(function () {
-        if (filmEl) filmEl.classList.remove('paused');
+        if (filmEl && !photoOpen) filmEl.classList.remove('paused');
       }, 1600);
     });
     filmEl.addEventListener('pointercancel', function () {
-      filmEl.classList.remove('paused');
+      if (!photoOpen) filmEl.classList.remove('paused');
+    });
+    filmEl.addEventListener('click', function (e) {
+      var frame = e.target.closest ? e.target.closest('.film-frame') : null;
+      if (!frame || frame.hidden) return;
+      var img = frame.querySelector('img');
+      if (!img) return;
+      openPhoto(img.getAttribute('src') || img.src);
+    });
+    filmEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var frame = e.target.closest ? e.target.closest('.film-frame') : null;
+      if (!frame || frame.hidden) return;
+      e.preventDefault();
+      var img = frame.querySelector('img');
+      if (!img) return;
+      openPhoto(img.getAttribute('src') || img.src);
+    });
+  }
+
+  if (photoView) {
+    photoView.addEventListener('click', function (e) {
+      if (e.target === photoView || e.target === photoClose) closePhoto();
+    });
+  }
+  if (photoClose) {
+    photoClose.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closePhoto();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (photoOpen) closePhoto();
+    else if (letterOpen) closeLetter();
+  });
+
+  if (envelopeBtn) {
+    envelopeBtn.addEventListener('click', openLetter);
+  }
+  if (letterView) {
+    letterView.addEventListener('click', function (e) {
+      if (e.target === letterView || e.target === letterClose) closeLetter();
+    });
+  }
+  if (letterClose) {
+    letterClose.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeLetter();
     });
   }
 
@@ -823,212 +1002,26 @@
     }, 5500);
   }
 
-  /* Microphone blow detection */
-  var micOK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
-  if (!micOK) micBtn.hidden = true;
-
-  var listening = false;
-  var micPending = false; // đang chờ người dùng cho phép micro (chặn bấm hai lần)
-  var micTimer = 0;
-  var micStream = null;
-  var micSource = null;
-  var micAnalyser = null;
-  var micSink = null;
-
-  function stopMic() {
-    if (micTimer) {
-      clearInterval(micTimer);
-      micTimer = 0;
-    }
-    if (micSource) {
-      try { micSource.disconnect(); } catch (e) {}
-      micSource = null;
-    }
-    if (micSink) {
-      try { micSink.disconnect(); } catch (e) {}
-      micSink = null;
-    }
-    micAnalyser = null;
-    if (micStream) {
-      var tracks = micStream.getTracks();
-      for (var i = 0; i < tracks.length; i++) {
-        try { tracks[i].stop(); } catch (e) {}
-      }
-      micStream = null;
-    }
-    FX.setWind(0);
-    Music.duck(false);
-    Music.hold(false);
-    listening = false;
-    micMeter.hidden = true;
-    if (micBar) micBar.style.width = '0%';
-    micBtn.textContent = '🎤 Thổi qua micro';
-  }
-
   function showHint(mode) {
     if (mode === 'lit') {
       hintText.textContent = 'Nhắm mắt, ước một điều, rồi chạm vào nến để thổi nhé 🕯️';
       thoiBtn.hidden = false;
-      micBtn.hidden = !micOK;
-      micBtn.textContent = '🎤 Thổi qua micro';
       thapBtn.hidden = true;
-      micMeter.hidden = true;
-    } else if (mode === 'mic') {
-      hintText.textContent = 'Thổi thật mạnh vào micro nhé…';
-      thoiBtn.hidden = true;
-      micBtn.hidden = false;
-      micBtn.textContent = 'Dừng micro';
-      thapBtn.hidden = true;
-      micMeter.hidden = false;
-      if (micBar) micBar.style.width = '0%';
     } else if (mode === 'out') {
       hintText.textContent = 'Muốn ước thêm? Thắp nến rồi thổi lần nữa nhé';
       thoiBtn.hidden = true;
-      micBtn.hidden = true;
       thapBtn.hidden = false;
-      micMeter.hidden = true;
     }
     hint.classList.add('show');
   }
 
   function doBlow() {
     if (FX.blow()) {
-      stopMic();
       Music.whoosh();
       clearTimeout(hintTimer);
       hideHint();
     }
   }
-
-  micBtn.addEventListener('click', function () {
-    if (listening) {
-      stopMic();
-      if (FX.state() === 'lit') showHint('lit');
-      return;
-    }
-    if (FX.state() !== 'lit' || micPending) return;
-
-    function onMicError() {
-      micPending = false;
-      stopMic();
-      micOK = false;
-      micBtn.hidden = true;
-      showWish('Không mở được micro. Bạn chạm vào nến để thổi nhé.');
-      if (FX.state() === 'lit') showHint('lit');
-    }
-
-    try {
-      micPending = true;
-      Music.hold(true); // giữ âm thanh thức, mở khoá ngay lúc bấm (iPhone cần vậy)
-      navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      }).then(function (stream) {
-        micPending = false;
-        if (FX.state() !== 'lit' || document.hidden) {
-          var ts = stream.getTracks();
-          for (var i = 0; i < ts.length; i++) {
-            try { ts[i].stop(); } catch (e) {}
-          }
-          Music.hold(false);
-          return;
-        }
-        var c = Music.getContext();
-        if (!c) {
-          var t2 = stream.getTracks();
-          for (var j = 0; j < t2.length; j++) {
-            try { t2[j].stop(); } catch (e) {}
-          }
-          onMicError();
-          return;
-        }
-
-        micStream = stream;
-        listening = true;
-        Music.duck(true);
-        showHint('mic');
-
-        micSource = c.createMediaStreamSource(stream);
-        micAnalyser = c.createAnalyser();
-        micAnalyser.fftSize = 1024;
-        micSource.connect(micAnalyser);
-        // Safari cần nối bộ đo tới loa (âm lượng 0) thì mới đọc được tiếng.
-        micSink = c.createGain();
-        micSink.gain.value = 0;
-        micAnalyser.connect(micSink);
-        micSink.connect(c.destination);
-
-        var hasFloat = typeof micAnalyser.getFloatTimeDomainData === 'function';
-        var buf = hasFloat ? new Float32Array(micAnalyser.fftSize) : new Uint8Array(micAnalyser.fftSize);
-        var startTs = Date.now();
-        var calib = [];
-        var calibStart = 0;
-        var calibrated = false;
-        var base = 0;
-        var thr = 0.10;
-        var hold = 0;
-
-        micTimer = setInterval(function () {
-          if (!listening || !micAnalyser || FX.state() !== 'lit') {
-            stopMic();
-            return;
-          }
-          var sum = 0;
-          var n = buf.length;
-          if (hasFloat) {
-            micAnalyser.getFloatTimeDomainData(buf);
-            for (var i = 0; i < n; i++) sum += buf[i] * buf[i];
-          } else {
-            micAnalyser.getByteTimeDomainData(buf);
-            for (var k = 0; k < n; k++) {
-              var v = (buf[k] - 128) / 128;
-              sum += v * v;
-            }
-          }
-          var rms = Math.sqrt(sum / n);
-          var elapsed = Date.now() - startTs;
-
-          if (!calibrated) {
-            if (c.state !== 'running') { // âm thanh chưa thức hẳn: chưa đo tiếng nền
-              if (elapsed >= 25000) {
-                stopMic();
-                if (FX.state() === 'lit') showHint('lit');
-              }
-              return;
-            }
-            if (!calibStart) calibStart = Date.now();
-            calib.push(rms);
-            if (Date.now() - calibStart >= 500) {
-              calib.sort(function (a, b) { return a - b; });
-              base = calib[Math.floor(calib.length / 2)] || 0;
-              thr = Math.max(0.10, base * 4.5);
-              calibrated = true;
-            }
-            return;
-          }
-
-          var denom = Math.max(0.001, thr - base);
-          var level = Math.max(0, Math.min(1.5, (rms - base) / denom));
-          var w = Math.min(level, 1);
-          FX.setWind(w);
-          if (micBar) micBar.style.width = (w * 100).toFixed(1) + '%';
-
-          if (level >= 1) hold += 0.04;
-          else hold = Math.max(0, hold - 0.02);
-
-          if (hold >= 0.28) {
-            doBlow();
-            return;
-          }
-          if (elapsed >= 25000) {
-            stopMic();
-            if (FX.state() === 'lit') showHint('lit');
-          }
-        }, 40);
-      }).catch(onMicError);
-    } catch (e) {
-      onMicError();
-    }
-  });
 
   function startExperience() {
     if (started) return;
@@ -1081,6 +1074,7 @@
     showWish(randomWish());
     Music.chime();
     scheduleFilm();
+    if (!cfg.anh.length) scheduleLetter();
     clearTimeout(hintTimer);
     hintTimer = setTimeout(function () {
       if (FX.state() === 'out') showHint('out');
@@ -1123,7 +1117,6 @@
       startExperience();
       return;
     }
-    stopMic();
     clearTimeout(hintTimer);
     clearTimeout(wishTimer);
     clearTimeout(safetyTimer);
@@ -1131,6 +1124,7 @@
     card.classList.remove('show');
     hideHint();
     hideFilm();
+    hideLetterAll();
     wishEl.classList.remove('show');
     resetCode();
     safetyTimer = setTimeout(function () {
@@ -1140,10 +1134,6 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && listening) {
-      stopMic();
-      if (FX.state() === 'lit') showHint('lit'); // quay lại thì gợi ý trở về bình thường
-    }
     Music.onVisibility(document.hidden);
   });
 

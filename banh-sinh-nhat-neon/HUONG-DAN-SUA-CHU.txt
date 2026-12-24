@@ -2,8 +2,8 @@ BÁNH SINH NHẬT NEON – HƯỚNG DẪN SỬA LỜI CHÚC (không cần biết
 ==================================================================
 
 Mở index.html rồi bấm nút "Mở quà": hạt sáng xoáy lại ghép thành chiếc bánh neon, số tuổi, rồi nến tự thắp lửa,
-sau đó tấm thiệp hiện ra. Chạm vào nến (hoặc bấm "Thổi nến") để thổi tắt, hoặc bấm
-"Thổi qua micro" rồi thổi thật vào micro. Thổi xong sẽ có pháo hoa và một câu chúc.
+sau đó tấm thiệp hiện ra. Chạm vào nến (hoặc bấm "Thổi nến") để thổi tắt.
+Thổi xong sẽ có pháo hoa và một câu chúc.
 Muốn ước thêm lần nữa thì bấm "Thắp lại nến".
 
 SỬA CHỮ (chỉ sửa một file duy nhất):
@@ -65,6 +65,11 @@ NHỮNG CHỖ HAY SỬA TRONG noi-dung.js:
    3. Giữ dấu ngoặc kép và dấu phẩy cuối dòng. Lưu lại rồi mở lại index.html.
    Muốn tắt cuộn phim: đổi thành  anh: [],
 
+LÁ THƯ:
+   Sau khi cuộn phim chạy vài giây, một phong thư nhỏ hiện ra. Chạm vào để mở.
+   Muốn đổi lời thư: mở noi-dung.js, tìm mục  thu:  rồi sửa từng dòng.
+   Muốn tắt thư: đổi thành  thu: [],
+
 NHẠC NỀN:
    Không cần làm gì: trang có sẵn bài "Happy Birthday" kiểu hộp nhạc, tự phát khi bấm "Mở quà".
    Bấm nút hình nốt nhạc ở thanh nút dưới cùng để tắt hoặc bật lại.
@@ -76,12 +81,6 @@ NHẠC NỀN:
    Lưu ý: Windows thường ẩn đuôi .mp3 của file. Muốn thấy đuôi file: trong File Explorer bấm
    thẻ "View" (Xem), chọn "Show" (Hiển thị) rồi tick "File name extensions" (Phần mở rộng tên tệp).
    Nếu không tìm thấy file nhạc, trang tự dùng lại bài hộp nhạc có sẵn.
-
-THỔI NẾN BẰNG MICRO:
-   - Nút "Thổi qua micro" dùng được khi mở bằng đường link https://... hoặc mở file ngay trên
-     máy tính. Nếu link bắt đầu bằng http:// (không có chữ s) thì nút micro tự ẩn.
-   - Lần đầu, trình duyệt sẽ hỏi quyền dùng micro: bấm "Cho phép" (Allow).
-   - Không có micro, hoặc lỡ bấm "Chặn", thì cứ chạm vào nến để thổi.
 
 MÁY YẾU HOẶC ĐIỆN THOẠI CŨ:
    Trang tự giảm hiệu ứng khi máy chạy chậm. Muốn nhẹ hơn nữa, thêm vào cuối đường link:

@@ -320,23 +320,6 @@ html, body {
   flex-wrap: wrap;
 }
 
-#micMeter {
-  width: 160px;
-  height: 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .12);
-  margin: 10px auto 0;
-  overflow: hidden;
-}
-
-#micMeter i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--p3), var(--p1));
-  transition: width .08s linear;
-}
-
 /* Random wish toast */
 #wish {
   position: fixed;
@@ -587,6 +570,62 @@ html, body {
     0 0 0 1px rgba(0, 0, 0, .45),
     0 0 12px var(--glow2),
     inset 0 0 18px rgba(0, 0, 0, .28);
+  cursor: pointer;
+}
+
+.film-frame:focus-visible {
+  outline: 2px solid var(--p3);
+  outline-offset: 2px;
+}
+
+#photoView {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+  background: rgba(4, 2, 10, .82);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+
+#photoView.show { opacity: 1; }
+
+#photoFull {
+  display: block;
+  max-width: min(92vw, 520px);
+  max-height: min(82vh, 820px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .4),
+    0 0 28px var(--glow),
+    0 18px 50px rgba(0, 0, 0, .55);
+  background: #09060f;
+}
+
+#photoClose {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(12, 7, 24, .72);
+  color: #fff;
+  font: 28px/1 var(--ui);
+  cursor: pointer;
+}
+
+#photoClose:focus-visible {
+  outline: 2px solid var(--p3);
+  outline-offset: 2px;
 }
 
 .film-frame img {
@@ -615,6 +654,156 @@ body.film-on #editor {
 
 body.calm .film-window { overflow-x: auto; }
 body.calm .film-track { animation: none; }
+
+/* Envelope + letter: hiện sau khi cuộn phim chạy vài giây */
+#envelope {
+  position: fixed;
+  right: 22px;
+  left: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+#envelope.show {
+  opacity: 1;
+  pointer-events: auto;
+  animation: envelopeFloat 2.8s ease-in-out infinite;
+}
+
+body.film-on #envelope {
+  bottom: calc(var(--film-h) + 64px + env(safe-area-inset-bottom));
+}
+
+body.letter-on #card.show {
+  transform: translateY(calc(-50% - 84px));
+}
+
+#envelope svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+
+#envelope .env-body,
+#envelope .env-flap,
+#envelope .env-back {
+  fill: rgba(18, 8, 28, .88);
+  stroke: var(--p1);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+#envelope .env-heart {
+  fill: var(--p1);
+  fill-opacity: .85;
+  stroke: var(--p4);
+  stroke-width: 1.2;
+}
+
+#envelope span {
+  font: italic 500 15px/1 "Cormorant Garamond", Georgia, serif;
+  color: var(--soft);
+  text-shadow: 0 0 12px var(--glow);
+}
+
+#envelope:focus-visible {
+  outline: 2px solid var(--p3);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+#letterView {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+  background: rgba(4, 2, 10, .78);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+#letterView.show { opacity: 1; }
+
+#letterBody {
+  width: min(92vw, 420px);
+  padding: 28px 24px 24px;
+  border-radius: 16px;
+  background: rgba(14, 8, 24, .94);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 0 28px var(--glow2), 0 18px 50px rgba(0, 0, 0, .5);
+  text-align: center;
+}
+
+#letterBody .ln {
+  display: block;
+  margin: 0 0 .7em;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .7s ease, transform .7s ease;
+  font: italic 500 clamp(18px, 4.4vw, 24px)/1.55 "Cormorant Garamond", Georgia, serif;
+  color: var(--soft);
+}
+
+#letterBody .ln.show {
+  opacity: 1;
+  transform: none;
+}
+
+#letterBody .ln.hello {
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-style: normal;
+  font-size: clamp(32px, 8vw, 44px);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 0 16px var(--glow);
+}
+
+#letterBody .ln.sign {
+  margin: .9em 0 0;
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-style: normal;
+  font-size: clamp(26px, 6vw, 34px);
+  color: var(--p1);
+}
+
+#letterClose {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(12, 7, 24, .72);
+  color: #fff;
+  font: 28px/1 var(--ui);
+  cursor: pointer;
+}
+
+#letterClose:focus-visible {
+  outline: 2px solid var(--p3);
+  outline-offset: 2px;
+}
 
 /* Static mode (?calm=1 only) */
 body.calm *, body.calm *::before, body.calm *::after {
@@ -678,9 +867,32 @@ body.calm *, body.calm *::before, body.calm *::after {
     bottom: calc(var(--film-h) + 12px + env(safe-area-inset-bottom));
   }
 
+  body.film-on.letter-on #card {
+    bottom: calc(var(--film-h) + 92px + env(safe-area-inset-bottom));
+  }
+
   body.film-on #editor {
     bottom: calc(var(--film-h) + 12px + env(safe-area-inset-bottom));
   }
+
+  #envelope {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #envelope.show {
+    animation-name: envelopeFloatCenter;
+  }
+
+  body.film-on #envelope {
+    bottom: calc(var(--film-h) + 10px + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes envelopeFloatCenter {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6px); }
 }
 
 /* Điện thoại dọc màn hình thấp: bỏ hàng biểu tượng cuối thiệp cho đủ chỗ */
@@ -719,6 +931,19 @@ body.calm *, body.calm *::before, body.calm *::after {
   }
   body.film-on #card {
     max-height: calc(100vh - var(--film-h) - 16px);
+  }
+  body.letter-on #card.show {
+    transform: translateY(-50%);
+    right: 118px;
+  }
+  body.film-on.letter-on #card {
+    max-height: 210px;
+  }
+  #envelope {
+    right: 12px;
+  }
+  body.film-on #envelope {
+    bottom: calc(var(--film-h) + 18px + env(safe-area-inset-bottom));
   }
   #card::-webkit-scrollbar { display: none; }
   #card .deco-bottom { display: none; }
